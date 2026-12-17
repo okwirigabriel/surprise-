@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Mystery Box Surprise | By Lied Beken</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --red: #c62828;
+      --dark-red: #8e0000;
+      --green: #1b5e20;
+      --gold: #ffd54f;
+      --cream: #fffdf7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    #snow-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .lights {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      padding: 10px 0;
+      z-index: 2;
+    }
+    .bulb {
+      width: 14px; height: 20px;
+      border-radius: 50%;
+      animation: glow 1.5s infinite alternate;
+    }
+    .bulb:nth-child(odd) { background: #ff5252; box-shadow: 0 0 12px #ff5252; }
+    .bulb:nth-child(even) { background: #ffd740; box-shadow: 0 0 12px #ffd740; animation-delay: 0.7s; }
+    .bulb:nth-child(3n) { background: #69f0ae; box-shadow: 0 0 12px #69f0ae; animation-delay: 0.3s; }
+    @keyframes glow {
+      from { opacity: 0.4; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+    .container {
+      width: 92%;
+      max-width: 750px;
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 213, 79, 0.35);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      z-index: 2;
+    }
+    h1 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 2.8rem;
+      color: var(--gold);
+      text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.98rem;
+      color: #e0f2f1;
+      margin-bottom: 20px;
+    }
+    .sender-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--red), var(--dark-red));
+      border: 1px solid var(--gold);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .mystery-box {
+      background: linear-gradient(145deg, #d32f2f, #9a0007);
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px 10px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    }
+    .mystery-box:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(255, 213, 79, 0.35);
+    }
+    .mystery-box.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .box-emoji { font-size: 3rem; display: block; margin-bottom: 6px; }
+    .box-label { font-weight: 700; font-size: 0.9rem; color: var(--gold); }
+
+    .reveal-card {
+      display: none;
+      background: var(--cream);
+      color: #1b1b1b;
+      border: 4px double var(--red);
+      border-radius: 16px;
+      padding: 24px 18px;
+      margin: 20px 0;
+      animation: popIn 0.5s ease forwards;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .gift-icon { font-size: 3.5rem; margin-bottom: 10px; }
+    .gift-title {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 2rem;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+    .gift-text { font-size: 1rem; line-height: 1.6; color: #333; margin-bottom: 12px; }
+    .gift-tag {
+      display: inline-block;
+      background: #e8f5e9;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--green);
+    }
+
+    .pass-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(255, 213, 79, 0.4);
+    }
+    .pass-section h3 {
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    input[type="text"] {
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+      font-family: inherit;
+    }
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-share { background: #25D366; color: #fff; }
+    .btn-share:hover { background: #1ebe5d; }
+    .btn-copy { background: var(--gold); color: #1b1b1b; }
+    .btn-copy:hover { background: #ffca28; }
+
+    footer {
+      width: 92%;
+      max-width: 750px;
+      margin: 15px auto 30px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 213, 79, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      z-index: 2;
+    }
+    .dev-credit { font-size: 0.95rem; margin-bottom: 8px; }
+    .dev-credit strong { color: var(--gold); }
+    .social-promo {
+      font-size: 0.88rem;
+      color: #b2dfdb;
+      margin-bottom: 14px;
+    }
+    .social-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+    }
+    .btn-dev-wa {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="lights">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <div class="container">
+    <h1>🎄 Merry Christmas! 🎄</h1>
+    <div id="sender-display" class="sender-badge">🎁 A Special Surprise Awaits You!</div>
+    <p class="subtitle" id="instruction-text">Pick ONE mystery box below to unwrap your virtual gift, prayer, or Christmas card!</p>
+
+    <div class="boxes-grid" id="boxes-grid">
+      <div class="mystery-box" onclick="openBox(0)">
+        <span class="box-emoji">🎁</span>
+        <span class="box-label">Mystery Box 1</span>
+      </div>
+      <div class="mystery-box" onclick="openBox(1)">
+        <span class="box-emoji">🎀</span>
+        <span class="box-label">Mystery Box 2</span>
+      </div>
+      <div class="mystery-box" onclick="openBox(2)">
+        <span class="box-emoji">🎄</span>
+        <span class="box-label">Mystery Box 3</span>
+      </div>
+      <div class="mystery-box" onclick="openBox(3)">
+        <span class="box-emoji">✨</span>
+        <span class="box-label">Mystery Box 4</span>
+      </div>
+    </div>
+
+    <div class="reveal-card" id="reveal-card">
+      <div class="gift-icon" id="gift-icon">🎁</div>
+      <div class="gift-tag" id="gift-type">VIRTUAL GIFT</div>
+      <h2 class="gift-title" id="gift-title">Title</h2>
+      <p class="gift-text" id="gift-text">Message goes here.</p>
+    </div>
+
+    <div class="pass-section">
+      <h3>🎅 Pass the Christmas Cheer Forward!</h3>
+      <p style="font-size: 0.85rem; margin-bottom: 12px; color: #cfd8dc;">Enter your name below so your friend knows who sent them a mystery box:</p>
+      <div class="input-group">
+        <input type="text" id="new-sender-name" placeholder="Type your name here..." />
+        <button class="btn btn-share" onclick="shareWhatsApp()">📲 Send to Next Person on WhatsApp</button>
+        <button class="btn btn-copy" onclick="copyShareLink()">🔗 Copy Custom Link</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p class="dev-credit">Developed with ❤️ by <strong>Gabriel Okwiri Odhiambo</strong></p>
+    <p class="social-promo">Follow &amp; Connect with him across all social media platforms as <strong>@Lied Beken</strong></p>
+    <div class="social-badges">
+      <span class="badge">🎵 TikTok: Lied Beken</span>
+      <span class="badge">📸 Instagram: Lied Beken</span>
+      <span class="badge">📘 Facebook: Lied Beken</span>
+      <span class="badge">🐦 X / YouTube: Lied Beken</span>
+    </div>
+    <a class="btn btn-dev-wa" href="https://wa.me!" target="_blank">
+      💬 WhatsApp Developer (0740405312)
+    </a>
+  </footer>
+
+  <script>
+    // 1. Read Sender Name from URL (?from=Name)
+    const urlParams = new URLSearchParams(window.location.search);
+    const senderName = urlParams.get('from');
+    const senderDisplay = document.getElementById('sender-display');
+
+    if (senderName && senderName.trim() !== "") {
+      senderDisplay.innerHTML = `🎅 Sent with love from: <strong>${escapeHTML(senderName)}</strong>`;
+    } else {
+      senderDisplay.innerHTML = `🎁 Sent with love from: <strong>Lied Beken</strong>`;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    // 2. Virtual Gifts, Prayers & Christmas Cards Pool
+    const surprises = [
+      {
+        type: "🙏 CHRISTMAS PRAYER",
+        icon: "🕊️",
+        title: "A Prayer of Peace & Abundance",
+        text: "May God's grace shine upon your home this Christmas. May every closed door open for you in the coming year, and may your heart overflow with peace, good health, and endless blessings!"
+      },
+      {
+        type: "🎁 VIRTUAL GIFT",
+        icon: "👑",
+        title: "Golden Crown of Joy & Success",
+        text: "You have unwrapped a Virtual Golden Crown! This symbolizes unstoppable victory, good fortune, and bright days ahead for you and everyone you love. Merry Christmas!"
+      },
+      {
+        type: "💌 CHRISTMAS CARD",
+        icon: "🎄",
+        title: "Warmest Festive Wishes",
+        text: "Wishing you laughter that warms the soul, moments you will treasure forever, and a season filled with love. Thank you for being an amazing part of this year!"
+      },
+      {
+        type: "✨ SPECIAL BLESSING",
+        icon: "🌟",
+        title: "Star of Hope & Breakthrough",
+        text: "Just like the star that guided the wise men, may light guide every step you take. May your dreams take flight and bring you massive success in the New Year!"
+      },
+      {
+        type: "🎁 VIRTUAL GIFT",
+        icon: "🍫",
+        title: "Infinite Box of Christmas Treats",
+        text: "You found a virtual luxury hamper of chocolates, warm cocoa, and sweet memories! May your holidays be as sweet and joyful as this treat!"
+      },
+      {
+        type: "🙏 HEARTFELT WISH",
+        icon: "❤️",
+        title: "Protection & Family Love",
+        text: "I pray that protection, unity, and pure happiness surround you and your family throughout this festive season and all through the coming year."
+      }
+    ];
+
+    let boxOpened = false;
+
+    function openBox(index) {
+      if (boxOpened) return;
+      boxOpened = true;
+
+      const boxes = document.querySelectorAll('.mystery-box');
+      boxes.forEach((box, i) => {
+        if (i !== index) {
+          box.classList.add('disabled');
+        } else {
+          box.querySelector('.box-emoji').textContent = "🎊";
+          box.querySelector('.box-label').textContent = "Opened!";
+        }
+      });
+
+      // Pick a random surprise from the pool
+      const randomGift = surprises[Math.floor(Math.random() * surprises.length)];
+
+      document.getElementById('gift-icon').textContent = randomGift.icon;
+      document.getElementById('gift-type').textContent = randomGift.type;
+      document.getElementById('gift-title').textContent = randomGift.title;
+      document.getElementById('gift-text').textContent = randomGift.text;
+      document.getElementById('instruction-text').textContent = "🎉 You unwrapped your surprise! Now write your name below to pass it on:";
+
+      const card = document.getElementById('reveal-card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // 3. Generate Custom Link for Next Person
+    function getCustomLink() {
+      const nameInput = document.getElementById('new-sender-name').value.trim();
+      const baseUrl = window.location.origin + window.location.pathname;
+      if (!nameInput) {
+        alert("Please type your name first before sending!");
+        document.getElementById('new-sender-name').focus();
+        return null;
+      }
+      return `${baseUrl}?from=${encodeURIComponent(nameInput)}`;
+    }
+
+    function shareWhatsApp() {
+      const link = getCustomLink();
+      if (!link) return;
+      const nameInput = document.getElementById('new-sender-name').value.trim();
+      const message = `🎄 *Merry Christmas!* 🎁\n*${nameInput}* sent you a secret Christmas Mystery Box! Tap the link below to pick your box and unwrap your gift or prayer:\n\n${link}`;
+      window.open(`https://wa.me{encodeURIComponent(message)}`, '_blank');
+    }
+
+    function copyShareLink() {
+      const link = getCustomLink();
+      if (!link) return;
+      navigator.clipboard.writeText(link).then(() => {
+        alert("✅ Your custom Christmas link is copied! Paste and send it to anyone.");
+      });
+    }
+
+    // 4. Falling Snow Animation
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 70 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3.5 + 1,
+      d: Math.random() * 1 + 0.5
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.beginPath();
+      for (let f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      updateSnow();
+      requestAnimationFrame(drawSnow);
+    }
+
+    function updateSnow() {
+      for (let f of flakes) {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.5;
+        if (f.y > height) {
+          f.y = 0;
+          f.x = Math.random() * width;
+        }
+      }
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
